@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KLIKA token</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 0; padding: 20px; background: #0f172a; color: #e2e8f0; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  input { width: 100%; box-sizing: border-box; padding: 8px; margin: 8px 0; border: 1px solid #475569; border-radius: 4px; background: #1e293b; color: inherit; }
+  button { padding: 8px 14px; border: 0; border-radius: 4px; background: #38bdf8; color: #0f172a; cursor: pointer; }
+  label { display: block; margin-top: 8px; }
+  #msg { margin-top: 12px; color: #fca5a5; min-height: 1.2em; }
+</style>
+</head>
+<body>
+<h1>KLIKA device token</h1>
+<p>Paste the Windows token (TOKEN_WINDOWS from the server). It is stored in Windows Credential Manager.</p>
+<form id="form">
+  <div id="url-row" hidden>
+    <label for="url">Server URL (https only)</label>
+    <input id="url" type="url" placeholder="https://klika.example.org" autocomplete="off" spellcheck="false">
+    <label for="token">Token</label>
+  </div>
+  <input id="token" type="password" autocomplete="off" spellcheck="false" autofocus>
+  <button type="submit">Save</button>
+</form>
+<div id="msg"></div>
+<script src="token.js"></script>
+</body>
+</html>

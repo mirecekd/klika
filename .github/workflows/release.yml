@@ -1,0 +1,132 @@
+name: release
+
+# Every push to main that passes the tests becomes a release: tag, GitHub Release,
+# container image on ghcr.io and the Windows installer. Versions are YYYYMMDD.X.
+# Tags never trigger this workflow, and no version-bump commit is pushed.
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  version:
+    needs: tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch tags
+        run: git fetch --force --tags origin
+      - id: next
+        run: echo "version=$(python3 scripts/release.py)" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create tag and GitHub Release
+        run: >
+          gh release create "${{ needs.version.outputs.version }}"
+          --target "${{ github.sha }}"
+          --title "${{ needs.version.outputs.version }}"
+          --generate-notes
+
+  container:
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Lowercase image name
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ needs.version.outputs.version }}
+            ${{ steps.image.outputs.name }}:latest
+          build-args: |
+            KLIKA_VERSION=${{ needs.version.outputs.version }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  windows:
+    needs: [version, release]
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      # Compiled into the exe (option_env!); empty means the app asks for the server URL.
+      KLIKA_DEFAULT_URL: ${{ vars.KLIKA_URL }}
+      RELEASE_VERSION: ${{ needs.version.outputs.version }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/cargo-tauri.exe
+            ~/.cargo/.crates.toml
+            ~/.cargo/.crates2.json
+            ~/.cargo/registry
+            ~/.cargo/git
+            client/target
+          key: cargo-windows-${{ runner.os }}-${{ hashFiles('client/Cargo.lock') }}
+          restore-keys: cargo-windows-${{ runner.os }}-
+      - run: cargo install tauri-cli --version "^2" --locked
+      - name: Build the NSIS installer
+        working-directory: client/src-tauri
+        run: |
+          # Installer metadata needs semver whose parts fit in 16 bits, so YYYYMMDD.X
+          # becomes YYYY.MMDD.X (leading zeros dropped), e.g. 20261203.1 -> 2026.1203.1.
+          day="${RELEASE_VERSION%%.*}"
+          counter="${RELEASE_VERSION#*.}"
+          app_version="${day:0:4}.$((10#${day:4:4})).${counter}"
+          override="$RUNNER_TEMP/version-override.json"
+          printf '{"version":"%s"}' "$app_version" > "$override"
+          cargo tauri build --config "$override"
+      - name: Upload the installer to the release
+        run: |
+          installer=$(ls client/target/release/bundle/nsis/*-setup.exe | head -n 1)
+          asset="klika-client-${RELEASE_VERSION}-setup.exe"
+          mv "$installer" "$asset"
+          gh release upload "$RELEASE_VERSION" "$asset" --clobber

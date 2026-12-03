@@ -1,0 +1,10 @@
+# client/core/Cargo.toml
+[package]
+name = "klika-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure logic of the KLIKA client (URLs, origin check, window placement); builds on any OS"
+
+[dependencies]
+url = "2"
+serde_json = "1"

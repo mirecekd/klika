@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "klika"
+dynamic = ["version"]
+requires-python = ">=3.12"
+dependencies = ["fastapi", "uvicorn", "pydantic-settings", "python-dotenv", "python-multipart", "httpx"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.dynamic]
+version = { attr = "klika.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["klika*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

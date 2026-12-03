@@ -1,0 +1,31 @@
+# Copy to docker-compose.yml and create ./.env with
+#   TOKEN_<DEVICE>=...  and  TOKEN_<DEVICE>_SCOPE=read|write
+# (tokens must be at least 32 characters, e.g. `openssl rand -base64 48`).
+services:
+  klika:
+    image: ghcr.io/mirecekd/klika:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8690:8690"
+    env_file: ./.env
+    environment:
+      # Set to your public origin (e.g. https://klika.example.com).
+      # If unset, the Origin of state-changing requests must match
+      # the request host (X-Forwarded-Host behind a proxy).
+      # KLIKA_ORIGIN: https://klika.example.com
+      # If the reverse proxy reaches the container from another address
+      # (Docker bridge, other host), trust its X-Forwarded-* headers by
+      # setting its address here.
+      # KLIKA_FORWARDED_ALLOW_IPS: 172.18.0.1
+      KLIKA_PORT: "8690"
+    volumes:
+      - ./data:/data
+      # Project directories for task mode (later), read-write only when needed:
+      # - /srv/projects:/srv/projects
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true

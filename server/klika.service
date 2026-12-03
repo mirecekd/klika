@@ -1,0 +1,23 @@
+# server/klika.service - example unit for a bare-metal install; adjust paths, then copy to /etc/systemd/system/.
+[Unit]
+Description=KLIKA server (FastAPI, behind a reverse proxy)
+After=network.target
+
+[Service]
+Type=simple
+User=klika
+WorkingDirectory=/opt/klika/server
+Environment=KLIKA_ENV_FILE=/opt/klika/.env
+Environment=KLIKA_DATA_DIR=/opt/klika/data
+ExecStart=/opt/klika/server/run.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/klika/data
+# Task mode (later) needs write access to project dirs, e.g. /srv/projects; add it to ReadWritePaths then.
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+memory-bank/
+.env
+data/
+.git/
+.venv/
+node_modules/
+client/
+docs/
+preview/
+**/__pycache__
