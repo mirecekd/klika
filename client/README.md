@@ -67,3 +67,33 @@ Tray menu: Open, Set token, Start with Windows (off by default), Quit.
 - Selection capture uses Ctrl+C and restores only the previous clipboard text; other clipboard
   formats (images, files) are lost. Apps that ignore Ctrl+C give no selection.
 - The panel is not shown over exclusive full-screen apps.
+
+## If the exe is blocked (managed PCs)
+
+On managed Windows PCs the Defender attack surface reduction (ASR) rule "Block executable files
+from running unless they meet a prevalence, age, or trusted list criterion" blocks every new
+unsigned `.exe`, including the KLIKA installer and build scripts that produce one. The correct
+fixes are:
+
+- (a) ask the administrator for an exclusion for the exact path of the KLIKA exe;
+- (b) use the AutoHotkey script `client/ahk/klika.ahk`, which runs inside the already installed
+  AutoHotkey and needs no new exe.
+
+Script setup:
+
+1. Install AutoHotkey v2 from autohotkey.com, or `winget install AutoHotkey.AutoHotkey`.
+2. Copy `klika.ini.example` to `klika.ini` (same folder as `klika.ahk`) and set `url=` to your
+   https server address.
+3. Double-click `klika.ahk`. A tray icon appears; "Start with Windows" there is off by default.
+4. Press `Win+Y` (or `Ctrl+Alt+Y`, or the mouse side button). In the panel type the device token
+   once. The script never handles the token; the login cookie stays in the dedicated Edge
+   profile `%APPDATA%\klika-edge`, so later starts are already signed in.
+
+The script opens the panel in an Edge app-mode window near the cursor with the current selection
+as `?text=` (capped at 3000 characters). Known differences from the native client: it is a normal
+window, so `Esc` and losing focus do not hide it (the previous panel window is closed when a new
+one opens); the clipboard is restored after capture.
+
+The script is untested on a real Windows host. Assumptions: Microsoft Edge is installed (found
+under Program Files, else `msedge` on PATH), AutoHotkey v2 is installed, the panel page title
+starts with `KLIKA`, and the server URL is https.
