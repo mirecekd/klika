@@ -15,7 +15,7 @@
 
 <div align="center">
 
-[![Buy Me a Beer](https://img.shields.io/badge/Buy%20Me%20a%20Beer-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/mirecekd) If you like my work you can Buy Me a Beer or send me a tip via [![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.me/mirecekd)
+[![Buy Me a Beer](https://img.shields.io/badge/If%20you%20like%20my%20work%20you%20can-Buy%20Me%20a%20Beer-e7ac80?style=for-the-badge&labelColor=303635)](https://buymeacoffee.com/mirecekd) [![PayPal](https://img.shields.io/badge/or%20send%20me%20a%20tip%20via-PayPal-e7ac80?style=for-the-badge&labelColor=303635)](https://www.paypal.me/mirecekd)
 
 </div>
 
